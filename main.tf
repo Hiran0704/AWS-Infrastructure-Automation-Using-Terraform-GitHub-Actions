@@ -9,7 +9,6 @@ module "networking" {
 module "compute" {
   source = "./modules/compute"
 
-  vpc_id            = module.networking.vpc_id
   subnet_ids        = module.networking.subnet_ids
   security_group_id = module.networking.security_group_id
   instance_type     = var.instance_type

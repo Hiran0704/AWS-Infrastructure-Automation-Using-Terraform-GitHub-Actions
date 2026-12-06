@@ -1,6 +1,4 @@
 
-# Get the current AWS account ID
-data "aws_caller_identity" "current" {}
 
 # S3 application bucket
 resource "aws_s3_bucket" "app" {

@@ -54,7 +54,7 @@ resource "aws_route_table_association" "public" {
 
 resource "aws_security_group" "web" {
   name        = "${var.environment}-web-sg"
-  description = "Allow HTTP and SSH access"
+  description = "Allow HTTP access"
   vpc_id      = aws_vpc.main.id
 
   ingress {
@@ -65,13 +65,6 @@ resource "aws_security_group" "web" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  ingress {
-    description = "SSH - restrict this to your own IP before deployment"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
 
   egress {
     from_port   = 0
