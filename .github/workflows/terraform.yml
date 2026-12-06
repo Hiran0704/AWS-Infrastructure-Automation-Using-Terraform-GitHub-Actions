@@ -29,17 +29,6 @@ jobs:
         with:
           terraform_version: ${{ env.TF_VERSION }}
 
-      - name: Debug GitHub OIDC claims
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const token = await core.getIDToken('sts.amazonaws.com');
-            const payload = JSON.parse(
-              Buffer.from(token.split('.')[1], 'base64url').toString()
-            );
-            core.info(`OIDC subject: ${payload.sub}`);
-            core.info(`OIDC audience: ${payload.aud}`);
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -55,19 +44,18 @@ jobs:
       - name: Terraform Validate
         run: terraform validate
 
-
       - name: Get latest Amazon Linux 2023 AMI
-      id: ami
-      run: |
-        AMI_ID=$(aws ssm get-parameter \
-          --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
-          --region "${{ env.AWS_REGION }}" \
-          --query 'Parameter.Value' \
-          --output text)
-        echo "ami_id=$AMI_ID" >> "$GITHUB_OUTPUT"
+        id: ami
+        run: |
+          AMI_ID=$(aws ssm get-parameter \
+            --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+            --region "${{ env.AWS_REGION }}" \
+            --query 'Parameter.Value' \
+            --output text)
+          echo "ami_id=$AMI_ID" >> "$GITHUB_OUTPUT"
 
       - name: Terraform Plan
-      run: terraform plan -input=false -out=tfplan -var="ami_id=${{ steps.ami.outputs.ami_id }}"
+        run: terraform plan -input=false -out=tfplan -var="ami_id=${{ steps.ami.outputs.ami_id }}"
 
       - name: Upload Terraform Plan Artifact
         uses: actions/upload-artifact@v4
